@@ -114,7 +114,7 @@ window.CONSULTAR = function (u) {
         <div class="libros2"><button data-a="ir:leebib">${FOTO('biblia', '', 0)}<b>Biblia</b><span>Reina-Valera 1909</span></button><button data-a="ir:leedic">${FOTO('webster', '', 0)}<b>Diccionario</b><span>Noah Webster, 1828</span></button></div>
         <button class="vdia" data-a="ir:cap/${l}/${c}/${v}"><small>Versículo de hoy</small><span id="vd">…</span></button>
         <button class="pdia" data-a="ir:estudio/${p}"><small>Palabra de hoy</small><b>${p[0].toUpperCase() + p.slice(1)}</b><span id="pd">…</span></button>
-        <div class="titulo"><h2>Estudie una palabra</h2></div><p class="suave">Defina, rebusque, razone y anote. Es el método de la Sección del Maestro.</p><div class="chips">${NEST.map(x => `<button data-a="ir:estudio/${x}"${notas()[x] ? ' class="si"' : ''}>${x}</button>`).join('')}</div>
+        <div class="titulo"><h2>Estudie una palabra</h2></div><p class="suave">Defina, re-investigue, razone y anote. Es el método de la Sección del Maestro.</p><div class="chips">${NEST.map(x => `<button data-a="ir:estudio/${x}"${notas()[x] ? ' class="si"' : ''}>${x}</button>`).join('')}</div>
         ${g ? `<div class="grupo">${fila('ir:guardados', icono('marca'), 'Mis versículos', g === 1 ? 'Uno guardado' : g + ' guardados')}</div>` : ''}`,
         luego: async () => { const r = ruta(); try { const t = await traer(l, c, v); if (ruta() === r) $('#vd').innerHTML = `${esc(t)} <i>${cita(l, c, v)}</i>`; await cargar(LD); const d = corta(await deWeb(hallaDic(p).r[0]), SENT[p]); if (ruta() === r) $('#pd').textContent = d; } catch (e) { if (ruta() === r) for (const k of ['#vd', '#pd']) if ($(k).textContent === '…') $(k).textContent = 'Toque para leer.'; } } };
     },
@@ -148,7 +148,7 @@ window.CONSULTAR = function (u) {
       const x = EST[w]; if (!x) throw new Error('estudio'); if (!window.DICL) return espera('Estudiar una palabra', '', LD); const i = hallaDic(w).r[0];
       return { t: 'Estudiar una palabra', h: `<div class="lec"><h1>${w[0].toUpperCase() + w.slice(1)}</h1>
         <section class="est"><i>1</i><div><h2>Defina</h2><p id="ed">…</p><button class="ver" data-a="ir:pal/${i}">Leer en Webster</button></div></section>
-        <section class="est"><i>2</i><div><h2>Rebusque en la Biblia</h2>${x.slice(0, 3).map((r, k) => `<button class="hallado" id="ev${k}" data-a="ir:cap/${r.join('/')}">…</button>`).join('')}<button class="ver" data-a="enbib:${w}">Buscar más</button></div></section>
+        <section class="est"><i>2</i><div><h2>Re-Investigue en la Biblia</h2>${x.slice(0, 3).map((r, k) => `<button class="hallado" id="ev${k}" data-a="ir:cap/${r.join('/')}">…</button>`).join('')}<button class="ver" data-a="enbib:${w}">Buscar más</button></div></section>
         <section class="est"><i>3</i><div><h2>Razone</h2><ul class="lista">${x[3].split('|').map(q => `<li>${q}</li>`).join('')}</ul></div></section>
         <section class="est"><i>4</i><div><h2>Anote</h2><label class="campo">Lo que aprendí, y lo que voy a hacer<textarea data-g="notas.${w}" rows="5" maxlength="2000">${esc(notas()[w] || '')}</textarea></label><p class="suave">Se guarda solo. Cópielo también en su cuaderno.</p></div></section></div>`,
         luego: async () => { const r = ruta(); const d = corta(await deWeb(i), SENT[w]); if (ruta() !== r) return; $('#ed').textContent = d; for (let k = 0; k < 3; k++) { const t = await traer(...x[k]); if (ruta() !== r) return; $('#ev' + k).innerHTML = `<b>${cita(...x[k])}</b>${esc(t)}`; } } };

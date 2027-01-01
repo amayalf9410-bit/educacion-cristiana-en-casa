@@ -128,7 +128,7 @@
 
     // Sección del Maestro
     maestro: () => ({ t: 'Sección del Maestro', h: `${cubre('maestro', 'Sección del Maestro', 'Aprenda a enseñar con principios, y haga su propio currículo.')}
-      <div class="cuatroR">${[['Rebuscar', '¿Qué dice la Biblia?'], ['Razonar', '¿Qué verdad enseña?'], ['Relacionar', '¿Qué me toca hacer?'], ['Registrar', 'Lo escribo.']].map((x, i) => `<button data-a="ir:mt/m-4r"><i>${i + 1}</i><b>${x[0]}</b><span>${x[1]}</span></button>`).join('')}</div>
+      <div class="cuatroR">${[['Re-Investigar', '¿Qué dice la Biblia?'], ['Razonar', '¿Qué verdad enseña?'], ['Relacionar', '¿Qué me toca hacer?'], ['Registrar', 'Lo escribo.']].map((x, i) => `<button data-a="ir:mt/m-4r"><i>${i + 1}</i><b>${x[0]}</b><span>${x[1]}</span></button>`).join('')}</div>
       <div class="par gr"><button data-a="ir:curriculo">${ICONO.plan}<span><b>Mi currículo</b>Armarlo paso a paso</span></button><button data-a="ir:planes">${ICONO.lapiz}<span><b>Mis lecciones</b>${planes().length ? planes().length + (planes().length === 1 ? ' plan guardado' : ' planes guardados') : 'Preparar una clase'}</span></button></div>
       ${maestro.grupos.map(g => `<div class="titulo"><h2>${g.titulo}</h2></div><div class="grupo">${g.temas.map(t => fila('ir:mt/' + t.id, MINI(t.imagen), t.titulo, t.resumen)).join('')}</div>`).join('')}` }),
     mt(id) {
