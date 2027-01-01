@@ -29,7 +29,7 @@ window.CONSULTAR = function (u) {
   // ---- Diccionario ----
   let D = null, propios = null; const trozos = [];
   window.DIC = (n, a) => { trozos[n] = a; };
-  function indice() { if (D) return D; const c = DICL.c.split('\n'), e = DICL.e.split('\n'); D = { c, e, n: c.map(limpia), i: new Map(c.map((t, i) => [t, i])) }; return D; }
+  function indice() { if (D) return D; const c = DICL.c.split('\n'), e = DICL.e.split('\n'); D = { c, e, n: c.map(limpia), al: e.map(x => x ? '|' + x.toLowerCase().split('|').map(limpia).join('|') + '|' : ''), i: new Map(c.map((t, i) => [t, i])) }; return D; }
   const trozoDe = i => { const l = DICL.l; let a = 0, b = l.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (l[m] <= i) a = m; else b = m - 1; } return a; };
   const menor = t => { propios = propios || new Set(DICL.p.split(' ')); return t.toLowerCase().replace(/[a-záéíóúüñ]+/g, w => propios.has(w) ? w[0].toUpperCase() + w.slice(1) : w); };
   const bonita = t => { const m = menor(t); return m[0].toUpperCase() + m.slice(1); };
@@ -38,13 +38,14 @@ window.CONSULTAR = function (u) {
     const g = [[], [], [], [], []];
     for (let i = 0; i < D.n.length; i++) {
       const t = D.n[i]; if (t === q) { g[0].push(i); continue; }
-      const al = D.e[i].toLowerCase().split('|').map(limpia);
-      if (al.includes(q)) g[1].push(i); else if (t.startsWith(q)) g[2].push(i); else if (q.length > 2 && t.includes(' ' + q)) g[3].push(i); else if (q.length > 2 && al.some(a => a.startsWith(q))) g[4].push(i);
+      const al = D.al[i];
+      if (al.includes('|' + q + '|')) g[1].push(i); else if (t.startsWith(q)) g[2].push(i); else if (q.length > 2 && t.includes(' ' + q)) g[3].push(i); else if (q.length > 2 && al.includes('|' + q)) g[4].push(i);
     }
+    g[2].sort((a, b) => D.n[a].length - D.n[b].length); // primero las más cortas: «casa» antes que «casa de campo»
     return [].concat(...g);
   }
   const verbo = q => { const m = q.match(/^(.{2,}?)(o|as?|e|es|an|en|amos|emos|imos|aba[sn]?|abamos|ia[sn]?|iamos|aron|ieron|io|aste|iste|ando|iendo|[ai]d[oa]s?|[aei]ra[sn]?|[aei]re|[aei]remos)$/); if (!m) return []; const r = []; for (let k = m[1]; r.length < 9 && k.length <= q.length; k = q.slice(0, k.length + 1)) { for (const t of /^(i|e$|es$|en$)/.test(m[2]) ? ['er', 'ir', 'ar'] : ['ar', 'er', 'ir']) r.push(k + t); if (k.length >= q.length) break; } return r; };
-  const justa = (i, q) => D.n[i] === q || D.e[i].toLowerCase().split('|').map(limpia).includes(q);
+  const justa = (i, q) => D.n[i] === q || D.al[i].includes('|' + q + '|');
   function hallaDic(txt) {
     indice(); const q = limpia(txt); let r = halla(q), igual = r.some(i => justa(i, q)), k = q;
     if (!igual) for (const x of [q.replace(/ces$/, 'z'), q.replace(/es$/, ''), q.replace(/s$/, ''), q.replace(/as?$/, 'o'), ...verbo(q)]) { const i = x && x !== q ? D.n.indexOf(x) : -1; if (i >= 0) { r = [i, ...r.filter(y => y !== i)]; igual = true; break; } }
@@ -61,6 +62,21 @@ window.CONSULTAR = function (u) {
   const enlaces = s => esc(s).replace(/\{([^{}]+)\}/g, (_, x) => { const k = x.replace(/&amp;/g, '&').replace(/&quot;/g, '"'), i = D.i.get(k); return i === undefined ? menor(k) : `<button class="nexo" data-a="ir:pal/${i}">${esc(menor(k))}</button>`; });
   const deWeb = async i => { await cargar(LD); indice(); const t = trozoDe(i); if (!trozos[t]) await cargar(`dic/${t}.js`); return trozos[t][i - DICL.l[t]]; };
   const corta = (en, re) => { if (re && !en.some(([, ...S]) => S.some(s => re.test(s)))) re = 0; for (const [, ...S] of en) for (const s of S) { const t = partes(s).t.split('\n').find(x => x.replace(/[^a-záéíóúñ]/gi, '').length > 20 && (!re || re.test(x))); if (t) { const p = t.replace(/[{}]/g, '').replace(/^\d+\. ?/, ''); return p.length > 210 ? p.slice(0, p.lastIndexOf(' ', 205)).replace(/[,;:.]$/, '') + '…' : p; } } return ''; };
+
+  // El significado en una o dos líneas, cortado donde termina una idea
+  const breve = en => { for (const [, ...S] of en) for (const s of S) { const t = partes(s).t.split('\n').find(x => x.replace(/[^a-záéíóúñ]/gi, '').length > 12); if (!t) continue; const p = t.replace(/[{}]/g, '').replace(/^\d+\. ?/, ''); if (p.length <= 230) return p; const c = p.slice(0, 230), k = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; ')); return k > 50 ? c.slice(0, k) + '.' : c.slice(0, c.lastIndexOf(' ')).replace(/[,;:.]$/, '') + '…'; } return ''; };
+  // Los autores que Webster cita al final («Dryden.») van en letra pequeña
+  const conAutor = h => h.replace(/([.!?;»])((?: [A-ZÁÉÍÓÚ][\wáéíóúñ'’]{2,14}\.){1,3})$/, '$1<small class="autor">$2</small>');
+  // El retrato de Webster y, a su lado, la lupa: busca solo en el diccionario
+  const caja = () => `<div class="vdic">${MINI('webster')}<form data-f="d" role="search"><label class="busca bdic">${ICONO.lupa}<input id="qd" type="search" enterkeyhint="go" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Palabra que busca en el diccionario" placeholder="Busque una palabra"></label></form></div>`;
+  const fichas = l => `<div class="chips">${l.map(i => `<button data-a="ir:pal/${i}">${esc(menor(D.c[i]))}</button>`).join('')}</div>`;
+  let turno = 0;
+  async function rapido() { // responde mientras se escribe, sin salir de la página
+    const c = $('#qd'), sal = $('#rd'), cu = $('#cd'); if (!c || !sal) return; const yo = ++turno, q = limpia(c.value); cu.hidden = q.length > 1; sal.hidden = q.length < 2; if (q.length < 2) { sal.innerHTML = ''; return; }
+    const H = hallaDic(c.value), i = H.r[0]; if (i === undefined) { sal.innerHTML = '<p class="intro">No está esa palabra. Pruebe con otra, o escríbala en singular.</p>'; return; }
+    const otras = H.r.slice(H.parecidas ? 0 : 1, 19), pinta = d => { sal.innerHTML = (H.parecidas ? `<p class="suave">No está «${esc(c.value.trim())}». Estas se parecen:</p>` : `<button class="breve" data-a="ir:pal/${i}"><b>${esc(bonita(D.c[i]))}</b><span>${d}</span><em>Ver el significado completo</em></button>${otras.length ? '<h2>También puede ser</h2>' : ''}`) + fichas(otras); };
+    pinta('…'); if (H.parecidas) return; try { const d = breve(await deWeb(i)); if (yo === turno && sal.isConnected) pinta(esc(d)); } catch (e) { if (yo === turno) pinta('Toque para leer.'); }
+  }
 
   // ---- Buscar en los dos libros, con una sola lupa ----
   async function buscar() {
@@ -107,10 +123,12 @@ window.CONSULTAR = function (u) {
   const guardados = () => E.gua || (E.gua = []), notas = () => E.notas || (E.notas = {});
   const TIT = 'Diccionario de Webster';
 
+  const letras = x => { const s = new Set(); for (const t of D.n) if (t.startsWith(x) && /^[a-z]/.test(t[x.length] || '')) s.add(t[x.length]); return `<div class="abc">${[...s].sort().map(l => `<button data-a="${x ? 'paso' : 'ir'}:abc/${x + l}">${x + l}</button>`).join('')}</div>`; };
+
   const P = {
     consultar() {
       const g = guardados().length, p = NEST[hoyN() % NEST.length], [l, c, v] = DIAV[hoyN() % DIAV.length];
-      return { t: 'Consultar', h: `${cubre('biblia', 'Consultar', 'Lea la Biblia, busque el significado de sus palabras y guarde lo que aprende.')}<button class="campo-b" data-a="ir:buscar">${ICONO.lupa}Busque una palabra o un versículo</button>
+      return { t: 'Consultar', h: `<header class="cabeza"><h1>Consultar</h1><p>Lea la Biblia, busque el significado de sus palabras y guarde lo que aprende.</p></header><button class="campo-b" data-a="ir:buscar">${ICONO.lupa}Busque una palabra o un versículo</button>
         <div class="libros2"><button data-a="ir:leebib">${FOTO('biblia', '', 0)}<b>Biblia</b><span>Reina-Valera 1960</span></button><button data-a="ir:leedic">${FOTO('webster', '', 0)}<b>Diccionario</b><span>Noah Webster, 1828</span></button></div>
         <button class="vdia" data-a="ir:cap/${l}/${c}/${v}"><small>Versículo de hoy</small><span id="vd">…</span></button>
         <button class="pdia" data-a="ir:estudio/${p}"><small>Palabra de hoy</small><b>${p[0].toUpperCase() + p.slice(1)}</b><span id="pd">…</span></button>
@@ -119,7 +137,15 @@ window.CONSULTAR = function (u) {
         luego: async () => { const r = ruta(); try { const t = await traer(l, c, v); if (ruta() === r) $('#vd').innerHTML = `${esc(t)} <i>${cita(l, c, v)}</i>`; await cargar(LD); const d = corta(await deWeb(hallaDic(p).r[0]), SENT[p]); if (ruta() === r) $('#pd').textContent = d; } catch (e) { if (ruta() === r) for (const k of ['#vd', '#pd']) if ($(k).textContent === '…') $(k).textContent = 'Toque para leer.'; } } };
     },
     leebib: () => P.biblia(),
-    leedic() { if (!window.DICL) return espera(TIT, 'dic', LD); return P.pal(E.pal === undefined ? hallaDic('educación').r[0] : E.pal); },
+    leedic() { if (!window.DICL) return espera(TIT, 'dic', LD); indice();
+      const u = (E.pals || []).filter(i => D.c[i]);
+      return { t: TIT, m: 'dic', h: `<h1 class="ch">Diccionario de Noah Webster</h1><p class="suave">Escriba una palabra y lea su significado al instante.</p>${caja()}<div id="rd" role="status" hidden></div><div id="cd">${u.length ? `<h2>Las últimas que abrió</h2>${fichas(u)}` : ''}<h2>Para empezar</h2>${fichas(NEST.map(w => hallaDic(w).r[0]))}<h2>Por letra</h2>${letras('')}</div>`, luego: () => { if (matchMedia('(hover: hover)').matches) $('#qd').focus({ preventScroll: true }); } };
+    },
+    abc(x) {
+      if (!window.DICL) return espera(TIT, 'dic', LD); indice(); x = limpia(x);
+      const r = []; D.n.forEach((t, i) => { if (t.startsWith(x) && !t.includes(' ')) r.push(i); }); const muchas = r.length > 90 && x.length < 5, just = x.length > 1 ? r.filter(i => D.n[i] === x) : [];
+      return { t: TIT, m: 'dic', h: `${caja()}<div id="rd" role="status" hidden></div><div id="cd"><h1 class="ch">Empiezan con «${esc(x)}»</h1>${muchas ? (just.length ? fichas(just) : '') + '<p class="suave">Toque cómo sigue la palabra.</p>' + letras(x) : fichas(r)}<button class="enlace" data-a="${x.length > 1 ? 'paso:abc/' + x.slice(0, -1) : 'paso:leedic'}">Volver a las letras anteriores</button></div>` };
+    },
     biblia() {
       if (!window.LIBROS) return espera('Biblia', 'biblia', LB);
       const g = (a, b) => `<div class="libros">${LIBROS.slice(a, b).map((l, i) => `<button data-a="paso:${l[1] === 1 ? `cap/${a + i}/1` : 'libro/' + (a + i)}">${l[0]}</button>`).join('')}</div>`;
@@ -136,14 +162,17 @@ window.CONSULTAR = function (u) {
       return { t: 'Biblia Reina-Valera 1960', m: 'biblia', ve: v ? '#v' + v : '', h: `<div class="donde"><button data-a="ir:biblia">${libroN(l)}${ICONO.baja}</button><button data-a="ir:libro/${l}">${c}${ICONO.baja}</button>${an ? `<button class="fl" data-a="paso:cap/${an[0]}/${an[1]}" aria-label="Capítulo anterior">${ICONO.atras}</button>` : '<span></span>'}${si ? `<button class="fl" data-a="paso:cap/${si[0]}/${si[1]}" aria-label="Capítulo siguiente">${ICONO.sigue}</button>` : ''}</div><h1 class="ch">${cita(l, c)}</h1>
         ${t.some(x => x) ? '<p class="suave">Versículos de este capítulo que usamos en las clases. Toque uno para estudiarlo.</p>' : '<p class="intro">Lea este capítulo completo con el botón de abajo.</p>'}<div class="capitulo">${t.map((x, i) => !x ? '' : `<p id="v${i + 1}" data-a="vers:${l}/${c}/${i + 1}" class="${+v === i + 1 ? 'este' : ''}${g.has(`${l}/${c}/${i + 1}`) ? ' gua' : ''}"><b>${i + 1}</b> ${esc(x)}</p>`).join('')}</div><a class="bot lee" target="_blank" rel="noopener" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(cita(l, c))}&amp;version=RVR1960">${ICONO.biblia}Leer ${cita(l, c)} completo</a>${si ? `<div class="pie-lec"><button class="bot" data-a="paso:cap/${si[0]}/${si[1]}">${cita(si[0], si[1])}${ICONO.sigue}</button></div>` : ''}` };
     },
-    buscar: () => ({ t: 'Buscar', h: `<form data-f="b" role="search"><label class="busca">${ICONO.lupa}<input id="qb" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" aria-label="Palabra o versículo" placeholder="ley, familia, Juan 3:16" value="${esc(q0)}"></label></form><div id="res"></div>`, luego: () => { if (!q0) $('#qb').focus(); return buscar(); } }),
+    buscar: () => ({ t: 'Buscar', h: `<h1 class="ch">Buscar en todo</h1><p class="suave">Busca a la vez en la Biblia, en el diccionario y en los temas para enseñar.</p><form data-f="b" role="search"><label class="busca">${ICONO.lupa}<input id="qb" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" aria-label="Palabra o versículo" placeholder="ley, familia, Juan 3:16" value="${esc(q0)}"></label></form><div id="res"></div>`, luego: () => { if (!q0) $('#qb').focus(); return buscar(); } }),
     pal(i) {
       i = +i; if (!window.DICL) return espera(TIT, 'dic', LD); indice(); if (!D.c[i]) throw new Error('palabra'); const t = trozoDe(i); if (!trozos[t]) return espera(TIT, 'dic', `dic/${t}.js`);
-      const en = trozos[t][i - DICL.l[t]], tit = bonita(D.c[i]); E.pal = i; guardar();
+      const en = trozos[t][i - DICL.l[t]], tit = bonita(D.c[i]); E.pals = [i, ...(E.pals || []).filter(x => x !== i)].slice(0, 8); guardar();
       const h = en.map(([ing, ...S]) => `<section class="sentido">${S.map(s => { const p = partes(s), T = p.t.split('\n').filter(x => x.trim());
-        return `${p.cl ? `<p class="clase">${p.cl[0].toUpperCase() + p.cl.slice(1)}</p>` : ''}${T.map(x => `<p>${enlaces(x)}</p>`).join('')}${p.or ? revela('Origen de la palabra', enlaces(p.or.replace(/\n/g, ' '))) : ''}`; }).join('')}${ing ? `<p class="ingles">En inglés: <i lang="en">${esc(ing)}</i></p>` : ''}</section>`).join('');
-      return { t: TIT, m: 'dic', h: `<div class="voz">${MINI('webster')}<h1>${esc(tit)}</h1></div>${h}<div class="pie-lec"><button class="bot" data-a="enbib:${esc(menor(D.c[i]))}">${ICONO.biblia}Buscarla en la Biblia</button></div><div class="pie-lec dos">${i ? `<button class="bot claro chico" data-a="paso:pal/${i - 1}">${esc(bonita(D.c[i - 1]))}</button>` : '<span></span>'}${i < D.c.length - 1 ? `<button class="bot claro chico" data-a="paso:pal/${i + 1}">${esc(bonita(D.c[i + 1]))}</button>` : ''}</div>` };
+        return `${p.cl ? `<p class="clase">${p.cl[0].toUpperCase() + p.cl.slice(1)}</p>` : ''}${T.map(x => `<p>${conAutor(enlaces(x))}</p>`).join('')}${p.or ? revela('Origen de la palabra', enlaces(p.or.replace(/\n/g, ' '))) : ''}`; }).join('')}${ing ? `<p class="ingles">En inglés: <i lang="en">${esc(ing)}</i></p>` : ''}</section>`).join('');
+      const nP = en.reduce((n, [, ...S]) => n + S.reduce((k, s) => k + partes(s).t.split('\n').filter(x => x.trim()).length, 0), 0), br = nP > 3 ? breve(en) : '', cl = partes(en[0][1] || '').cl, ings = [...new Set(en.map(x => x[0]).filter(Boolean))].slice(0, 4);
+      const cuerpo = br ? `<div class="breve"><small>En pocas palabras</small><span>${esc(br)}</span></div><details class="entero"><summary>Leer el significado completo</summary>${h}</details>` : h;
+      return { t: TIT, m: 'dic', h: `${caja()}<div id="rd" role="status" hidden></div><div id="cd"><div class="voz"><h1>${esc(tit)}</h1></div>${br ? `<p class="datos">${cl ? cl[0].toUpperCase() + cl.slice(1) : ''}${cl && ings.length ? ' · ' : ''}${ings.length ? `En inglés: <i lang="en">${esc(ings.join(', '))}</i>` : ''}</p>` : ''}${cuerpo}<div class="pie-lec dos">${i ? `<button class="bot claro chico" data-a="paso:pal/${i - 1}">${esc(bonita(D.c[i - 1]))}</button>` : '<span></span>'}${i < D.c.length - 1 ? `<button class="bot claro chico" data-a="paso:pal/${i + 1}">${esc(bonita(D.c[i + 1]))}</button>` : ''}</div></div>` };
     },
+    estudiar: () => ({ t: 'Estudiar una palabra', h: `<h1 class="ch">Estudiar una palabra</h1><p class="suave">Escoja una. Lea qué significa, búsquela en la Biblia, razone y anote.</p><div class="chips">${NEST.map(x => `<button data-a="ir:estudio/${x}"${notas()[x] ? ' class="si"' : ''}>${x}</button>`).join('')}</div>` }),
     estudio(w) {
       const x = EST[w]; if (!x) throw new Error('estudio'); if (!window.DICL) return espera('Estudiar una palabra', '', LD); const i = hallaDic(w).r[0];
       return { t: 'Estudiar una palabra', h: `<div class="lec"><h1>${w[0].toUpperCase() + w.slice(1)}</h1>
@@ -171,7 +200,9 @@ window.CONSULTAR = function (u) {
     guardav(x) { const g = guardados(), i = g.findIndex(y => y.k === x), [l, c, v] = x.split('/').map(Number); if (i < 0) g.unshift({ k: x, t: biblia[l][c - 1][v - 1] }); else g.splice(i, 1); guardar(); const p = $('#v' + v); if (p) p.classList.toggle('gua', i < 0); pintaHoja(l, c, v); }
   };
   let reloj;
-  document.addEventListener('input', e => { if (e.target.id === 'qb') { q0 = e.target.value; verB = 0; clearTimeout(reloj); reloj = setTimeout(buscar, 220); } });
+  document.addEventListener('input', e => { if (e.target.id === 'qb') { q0 = e.target.value; verB = 0; clearTimeout(reloj); reloj = setTimeout(buscar, 220); } else if (e.target.id === 'qd') { clearTimeout(reloj); reloj = setTimeout(rapido, 120); } });
+  // Dentro del diccionario, la lupa de arriba lleva a la casilla del diccionario y no a la Biblia
+  document.addEventListener('click', e => { const c = $('#qd'); if (!c || !e.target.closest('#tope [data-a="ir:buscar"]')) return; e.stopPropagation(); scrollTo(0, 0); c.focus(); c.select(); }, true);
   document.addEventListener('click', e => { if (!hoja.hidden && !hoja.contains(e.target) && e.target.isConnected && !e.target.closest('.capitulo p')) cierra(); });
-  return { P, A, cierra, enviar() { document.activeElement.blur(); clearTimeout(reloj); buscar(); } };
+  return { P, A, cierra, enviar() { clearTimeout(reloj); const c = $('#qd'); if (c) { const H = limpia(c.value).length > 1 ? hallaDic(c.value) : { r: [] }; if (H.r.length && !H.parecidas) { c.blur(); ir('pal/' + H.r[0]); } else rapido(); return; } document.activeElement.blur(); buscar(); } };
 };
