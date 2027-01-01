@@ -69,8 +69,8 @@ window.CONSULTAR = function (u) {
     await Promise.all([cargar(LB), cargar(LD)]).catch(() => 0); if (yo !== busca || !window.LIBROS || !window.DICL) return;
     const ref = referencia(q0), H = hallaDic(q0), dic = ref && ref.c ? [] : H.r, n6 = dic.slice(0, 6);
     sal.innerHTML = `${ref ? `<button class="bot" data-a="ir:${ref.c ? `cap/${ref.l}/${ref.c}${ref.v ? '/' + ref.v : ''}` : `cap/${ref.l}/1`}">${ICONO.biblia}Abrir ${ref.c ? cita(ref.l, ref.c, ref.v) : LIBROS[ref.l][0]}</button>` : ''}
-      ${dic.length ? `<h2>En el diccionario</h2>${H.parecidas ? `<p class="suave">No está «${esc(q0.trim())}». Estas se parecen.</p>` : ''}<div id="ld">${n6.map(palabra).join('')}</div>${dic.length > 6 ? '<button class="enlace" data-a="masdic">Ver más palabras</button>' : ''}` : ''}<div id="rb"></div>`;
-    masDic = () => { $('#ld').innerHTML = dic.slice(0, 60).map(palabra).join(''); };
+      ${dic.length ? `<h2>En el diccionario</h2>${H.parecidas ? `<p class="suave">No está «${esc(q0.trim())}». Estas se parecen.</p>` : ''}<div id="ld">${n6.map(palabra).join('')}</div>${dic.length > 6 ? '<button class="enlace" data-a="masdic">Ver más palabras</button>' : ''}` : ''}<div id="tms">${TEMAS(q)}</div><div id="rb"></div>`;
+    if (ref && ref.c) $('#tms').innerHTML = ''; masDic = () => { $('#ld').innerHTML = dic.slice(0, 60).map(palabra).join(''); };
     if (ref && ref.c) return; const rb = $('#rb'); rb.innerHTML = '<h2>En la Biblia</h2><p class="suave" role="status">Buscando…</p>'; await new Promise(r => setTimeout(r, 350)); if (yo !== busca) return;
     const sec = q.split(' ').join(' +'), frase = new RegExp('(^| )(' + sec + ')(?= |$)'), todas = q.split(' ').map(w => new RegExp('(^| )(' + w + ')')), A = [], B = [];
     for (let l = 0; l < 66; l++) {

@@ -157,7 +157,7 @@
   const INI = 'portada', valida = h => { try { h = decodeURIComponent(h.replace(/^#/, '')); } catch (e) { return INI; } const [r, ...x] = h.split('/'); return Object.hasOwn(P, r) && x.length < 5 && x.every(y => /^[\wáéíóúüñ-]{1,40}$/i.test(y)) ? h : INI; };
   let pila = [], ahora = INI, donde = 0, cambio = 'replaceState', pasos = 0; const sitio = {};
   const C = CONSULTAR({ esc, fila, icono, cubre, revela, E, guardar, repinta: () => pinta(), ruta: () => ahora, ir: r => ir(r) }); Object.assign(P, C.P);
-  const W = SITIO({ P, E, esc, fila, icono, cubre, plegable, partes, NIV, MAT, LET, fLec, lecDe, sinPunto, kFam, TOTAL, ruta: () => ahora }); Object.assign(P, W.P);
+  const W = SITIO({ P, E, esc, fila, icono, cubre, plegable, partes, NIV, MAT, LET, fLec, lecDe, sinPunto, kFam, TOTAL, guardar, revela, ruta: () => ahora }); Object.assign(P, W.P);
   ahora = valida(location.hash);
   function pinta() {
     const [r, ...x] = ahora.split('/'); let v;
@@ -178,7 +178,7 @@
   // ---- Menú lateral ----
   const opc = (r, ic, t) => `<button data-a="menuir:${r}"${ahora.split('/')[0] === r.split('/')[0] && (r.indexOf('/') < 0 || ahora === r) ? ' aria-current="page"' : ''}>${ic}<span>${t}</span></button>`;
   function abre() {
-    cajon.innerHTML = `<div class="cj"><img src="logo.png" alt=""><p>Educación Cristiana En Casa</p><button data-a="cerrar" aria-label="Cerrar el menú">${ICONO.cerrar}</button></div>${opc('portada', ICONO.inicio, 'Inicio')}${opc('hoy', ICONO.sigue, 'Clase de hoy')}${opc('clases', ICONO.plan, 'Las 14 semanas')}
+    cajon.innerHTML = `<div class="cj"><img src="logo.png" alt=""><p>Educación Cristiana En Casa</p><button data-a="cerrar" aria-label="Cerrar el menú">${ICONO.cerrar}</button></div>${opc('portada', ICONO.inicio, 'Inicio')}${opc('hoy', ICONO.sigue, 'Clase de hoy')}${opc('clases', ICONO.plan, 'Las 14 semanas')}${opc('materias', ICONO.dic, 'Todas las materias')}
       <h2>Currículo por edades</h2>${[1, 2, 3, 4].map(n => opc('edad/' + n, MINI('edad' + n), NIV[n])).join('')}
       <h2>Para el maestro</h2>${opc('maestro', ICONO.maestro, 'Sección del Maestro')}${opc('curriculo', ICONO.plan, 'Mi currículo')}${opc('planes', ICONO.lapiz, 'Mis lecciones')}
       <h2>Consultar</h2>${opc('consultar', ICONO.consultar, 'Consultar')}${opc('leebib', ICONO.biblia, 'Biblia')}${opc('leedic', ICONO.dic, 'Diccionario de Webster')}
