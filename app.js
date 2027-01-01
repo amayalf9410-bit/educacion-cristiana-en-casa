@@ -11,7 +11,7 @@
 
   // ---- Lo que se guarda en el teléfono ----
   let E = { hijos: [], dia: 0, hecho: {}, grande: false, sig: 1 };
-  try { const g = JSON.parse(localStorage.getItem('ensenar') || 'null'); if (g && Array.isArray(g.hijos)) E = Object.assign(E, g); } catch (e) { }
+  try { const g = JSON.parse(localStorage.getItem('ensenar') || 'null'); if (g && typeof g === 'object') E = Object.assign(E, g, { hijos: [] }); } catch (e) { }
   const guardar = () => { try { localStorage.setItem('ensenar', JSON.stringify(E)); } catch (e) { } };
   const kFam = d => 'f' + d, kH = (h, m) => `${m}${h.id}-${E.dia}`, hijo = id => E.hijos.find(h => h.id === +id);
   const tamano = () => document.documentElement.classList.toggle('grande', !!E.grande);
@@ -71,14 +71,13 @@
   const P = {
     hoy() {
       const d = E.dia, fin = d >= TOTAL, hay = E.hijos.length; let arriba;
-      if (fin) arriba = `${cubre('portada', '¡Terminaron las catorce semanas!', 'Que cada hijo muestre la mejor página de su cuaderno.')}<button class="bot" data-a="reiniciar">Comenzar otra vez</button><p class="suave">La lectura y los números siguen donde cada hijo se quedó. En la lección, dé a cada uno la tarea de una edad mayor.</p>`;
+      if (fin) arriba = `${cubre('portada', '¡Terminaron las catorce semanas!', 'Que cada hijo muestre la mejor página de su cuaderno.')}<button class="bot" data-a="reiniciar">Comenzar otra vez</button><p class="suave">Pueden repetir el camino. En la lección, dé a cada uno la tarea de una edad mayor.</p>`;
       else {
         const { s, l } = lecDe(d), fam = kFam(d) in E.hecho, b = d - d % 5, todo = fam && E.hijos.every(h => kH(h, 'lec') in E.hecho && kH(h, 'num') in E.hecho);
         arriba = `<button class="heroe" data-a="ir:lec/${d}/0">${FOTO(fLec(d), '', 0)}<span class="capa"><small>Semana ${s.n}, ${MAT[l.materia]}</small><strong>${sinPunto(l.titulo)}</strong><em>${fam ? ICONO.hecho + 'Lección terminada' : 'Comenzar la lección'}</em></span></button>
-        ${todo ? `<button class="bot" data-a="sigue">${ICONO.hecho}Día completo. Pasar al siguiente</button>` : ''}
-        ${hay ? `<div class="grupo">${E.hijos.map(h => `<div class="hijo"><h3>${nombre(h)} <small>${NIV[h.nivel]}</small></h3><div class="par">${[['lec', 'leer', 'lectura', tituloLec(h.nivel, idx(h, 'lec'))], ['num', 'num', 'numeros', sinPunto(NUMEROS.dia(h.nivel, idx(h, 'num')).t)]].map(([m, r, ic, t]) => { const si = kH(h, m) in E.hecho; return `<button class="${si ? 'si' : ''}" data-a="ir:${r}/${h.id}">${ICONO[si ? 'hecho' : ic]}<span><b>${m === 'lec' ? 'Lectura' : 'Números'}</b>${t}</span></button>`; }).join('')}</div></div>`).join('')}</div>` : `<button class="anota" data-a="ir:hijo/nuevo">${ICONO.mas}<span><b>Anote a sus hijos</b>La página prepara la lectura y los números de cada uno.</span></button>`}
-        <div class="titulo"><h2>${sinPunto(s.titulo)}</h2><button data-a="ir:sem/0/${s.n}">Ver semana</button></div><div class="tira">${s.lecciones.map((x, i) => `<button data-a="ir:lec/${b + i}/0" class="${b + i === d ? 'hoy' : ''}${kFam(b + i) in E.hecho ? ' si' : ''}">${MINI(fLec(b + i))}<b>${MAT[x.materia]}</b><span>${sinPunto(x.titulo)}</span></button>`).join('')}</div>
-        ${hay && !todo ? '<button class="enlace" data-a="ir:saltar">Pasar al día siguiente sin terminar</button>' : !hay && fam ? '<button class="enlace" data-a="sigue">Pasar a la lección siguiente</button>' : ''}`;
+        ${todo ? `<button class="bot" data-a="sigue">${ICONO.hecho}Pasar a la lección siguiente</button>` : ''}
+        <div class="titulo"><h2>Lectura y números, por edad</h2></div>${`<div class="grupo poredad">${[1, 2, 3, 4].map(n => `<div class="hijo"><h3>${NIV[n]}</h3><div class="par">${[['lec', 'leeru', 'lectura', tituloLec(n, d)], ['num', 'numu', 'numeros', sinPunto(NUMEROS.dia(n, d).t)]].map(([m, r, ic, t]) => { return `<button data-a="ir:${r}/${n}/${d}">${ICONO[ic]}<span><b>${m === 'lec' ? 'Lectura' : 'Números'}</b>${t}</span></button>`; }).join('')}</div></div>`).join('')}</div>`}
+        <div class="titulo"><h2>${sinPunto(s.titulo)}</h2><button data-a="ir:sem/0/${s.n}">Ver semana</button></div><div class="tira">${s.lecciones.map((x, i) => `<button data-a="ir:lec/${b + i}/0" class="${b + i === d ? 'hoy' : ''}${kFam(b + i) in E.hecho ? ' si' : ''}">${MINI(fLec(b + i))}<b>${MAT[x.materia]}</b><span>${sinPunto(x.titulo)}</span></button>`).join('')}</div>`;
       }
       return { t: 'Clase de hoy', h: `${arriba}<div class="titulo"><h2>Currículo por edades</h2></div><div class="cuatro">${[1, 2, 3, 4].map(n => `<button data-a="ir:edad/${n}">${MINI('edad' + n)}<b>${NIV[n]}</b></button>`).join('')}</div>
         <div class="grupo">${fila('ir:maestro', MINI('maestro'), 'Sección del Maestro', 'Las 4 R, cómo razonar y cómo hacer su currículo')}${fila('ir:consultar', MINI('webster'), 'Consultar', 'La Biblia y el diccionario de Webster')}</div>` };
@@ -157,7 +156,7 @@
   const INI = 'portada', valida = h => { try { h = decodeURIComponent(h.replace(/^#/, '')); } catch (e) { return INI; } const [r, ...x] = h.split('/'); return Object.hasOwn(P, r) && x.length < 5 && x.every(y => /^[\wáéíóúüñ-]{1,40}$/i.test(y)) ? h : INI; };
   let pila = [], ahora = INI, donde = 0, cambio = 'replaceState', pasos = 0; const sitio = {};
   const C = CONSULTAR({ esc, fila, icono, cubre, revela, E, guardar, repinta: () => pinta(), ruta: () => ahora, ir: r => ir(r) }); Object.assign(P, C.P);
-  const W = SITIO({ P, E, esc, fila, icono, cubre, plegable, partes, NIV, MAT, LET, fLec, lecDe, sinPunto, kFam, TOTAL, guardar, revela, ruta: () => ahora }); Object.assign(P, W.P);
+  const W = SITIO({ P, E, esc, fila, icono, cubre, plegable, partes, NIV, MAT, LET, fLec, lecDe, sinPunto, kFam, TOTAL, guardar, revela, ruta: () => ahora }); Object.assign(P, W.P); for (const q of "hijo hijos quitar leer num saltar".split(" ")) delete P[q];
   ahora = valida(location.hash);
   function pinta() {
     const [r, ...x] = ahora.split('/'); let v;
@@ -182,7 +181,7 @@
       <h2>Currículo por edades</h2>${[1, 2, 3, 4].map(n => opc('edad/' + n, MINI('edad' + n), NIV[n])).join('')}
       <h2>Para el maestro</h2>${opc('maestro', ICONO.maestro, 'Sección del Maestro')}${opc('curriculo', ICONO.plan, 'Mi currículo')}${opc('planes', ICONO.lapiz, 'Mis lecciones')}
       <h2>Consultar</h2>${opc('consultar', ICONO.consultar, 'Consultar')}${opc('leebib', ICONO.biblia, 'Biblia')}${opc('leedic', ICONO.dic, 'Diccionario de Webster')}
-      <h2>Mi casa</h2>${opc('hijos', ICONO.hijos, 'Mis hijos')}${opc('letra', ICONO.letra, 'Tamaño de letra')}${opc('guia', ICONO.ayuda, 'Ayuda')}${opc('creditos', ICONO.foto, 'Créditos de las imágenes')}`;
+      <h2>Ayuda y ajustes</h2>${opc('letra', ICONO.letra, 'Tamaño de letra')}${opc('guia', ICONO.ayuda, 'Ayuda')}${opc('creditos', ICONO.foto, 'Créditos de las imágenes')}`;
     cajon.hidden = velo.hidden = false; void cajon.offsetWidth; document.body.classList.add('abierto'); app.inert = tope.inert = true; cajon.scrollTop = 0; $('#cajon .cj button').focus({ preventScroll: true });
   }
   const lam = $('#lamina'); let desde = null;

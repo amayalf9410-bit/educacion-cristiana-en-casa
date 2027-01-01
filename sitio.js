@@ -48,7 +48,7 @@ window.SITIO = function (u) {
         ['Tengo hijos de distintas edades. ¿Qué hago?', '<p>Todos escuchan la misma lección. Después, cada uno hace la tarea de su edad.</p><button class="ver" data-a="ir:mt/m-edades">Cómo enseñar a varias edades</button>'],
         ['¿Por dónde comienzo, si hay tanto?', '<p>Comience con la «Clase de hoy» y siga las catorce semanas. Use las materias para profundizar lo que más le interese a su hijo.</p><button class="ver" data-a="ir:materias">Ver las materias</button>'],
         ['¿Puedo imprimir las clases?', '<p>Sí. Al final de cada lección y de cada tema hay un botón para imprimir.</p>'],
-        ['¿Dónde se guardan los nombres de mis hijos?', '<p>Solo en este aparato y en este navegador. No se envían a nadie. Si borra los datos del navegador, se pierden.</p>']].map(q => plegable(q[0], q[1])).join('')}</section>` };
+        ['¿Tengo que registrarme?', '<p>No. Entre y use todo el material. No pedimos nombres ni datos de sus hijos.</p>']].map(q => plegable(q[0], q[1])).join('')}</section>` };
     },
     clases: () => ({ t: 'Las 14 semanas', h: `<div class="titulo"><h2>Por edades</h2></div>${edades()}<div class="titulo"><h2>Semanas 1 a 7: los principios</h2></div>${semanas(0, 7)}<div class="titulo"><h2>Semanas 8 a 14: Bolivia</h2></div>${semanas(7, 14)}` }),
     imprime(d, ed) {
@@ -61,7 +61,7 @@ window.SITIO = function (u) {
   };
 
   // ---- Menú de computadora ----
-  const MENU = [['portada', 'Inicio', /^portada$/], ['hoy', 'Clase de hoy', /^(hoy|lec|leer|num|saltar)$/], ['clases', 'Currículo', /^(clases|edad|sem|leeru|numu|imprime)$/], ['materias', 'Materias', /^(materias|materia|tm|alcance)$/], ['maestro', 'Maestro', /^(maestro|mt|curriculo|planes|plan|quitaplan)$/], ['consultar', 'Consultar', /^(consultar|leebib|leedic|biblia|libro|cap|pal|estudio|guardados)$/], ['hijos', 'Mis hijos', /^(hijos|hijo|quitar)$/], ['guia', 'Ayuda', /^(guia|tema|letra|creditos)$/]];
+  const MENU = [['portada', 'Inicio', /^portada$/], ['hoy', 'Clase de hoy', /^(hoy|lec)$/], ['clases', 'Currículo', /^(clases|edad|sem|leeru|numu|imprime)$/], ['materias', 'Materias', /^(materias|materia|tm|alcance)$/], ['maestro', 'Maestro', /^(maestro|mt|curriculo|planes|plan|quitaplan)$/], ['consultar', 'Consultar', /^(consultar|leebib|leedic|biblia|libro|cap|pal|estudio|guardados)$/], ['guia', 'Ayuda', /^(guia|tema|letra|creditos)$/]];
   const nav = r => `<nav aria-label="Secciones">${MENU.map(m => `<button data-a="menuir:${m[0]}"${m[2].test(r) ? ' aria-current="page"' : ''}>${m[1]}</button>`).join('')}</nav>`;
   $('#pie').innerHTML = `<div><p class="pm"><img src="logo.png" alt="">Educación Cristiana En Casa</p><div class="pl">${[['clases', 'Currículo'], ['materias', 'Todas las materias'], ['maestro', 'Sección del Maestro'], ['consultar', 'Consultar'], ['tema/sobre', 'Sobre esta página'], ['letra', 'Tamaño de letra'], ['creditos', 'Créditos de las imágenes']].map(x => `<button data-a="menuir:${x[0]}">${x[1]}</button>`).join('')}</div><p>«Instruye al niño en su carrera: aun cuando fuere viejo no se apartará de ella.» Proverbios 22:6</p></div>`;
 
