@@ -1,4 +1,4 @@
-// Consultar: Biblia Reina-Valera 1909 y Diccionario Webster de 1828. Los archivos grandes se cargan solo cuando hacen falta.
+// Consultar: Biblia Reina-Valera 1960 y Diccionario Webster de 1828. Los archivos grandes se cargan solo cuando hacen falta.
 window.CONSULTAR = function (u) {
   'use strict';
   const { esc, fila, icono, cubre, revela, repinta, E, guardar, ruta, ir } = u, $ = s => document.querySelector(s), hoja = $('#hoja');
@@ -18,7 +18,7 @@ window.CONSULTAR = function (u) {
   const biblia = [], bNorm = []; let busca = 0, q0 = '', masDe = null, verB = 0;
   window.BIB = (n, c) => { biblia[n] = c.map(x => x.split('\n')); };
   const libroN = l => LIBROS[l][0] === 'Salmos' ? 'Salmo' : LIBROS[l][0], cita = (l, c, v) => `${libroN(l)} ${c}${v ? ':' + v : ''}`;
-  const traer = async (l, c, v) => { await cargar(LB); await cargar(`biblia/${l}.js`); return biblia[l][c - 1][v - 1]; };
+  const traer = async (l, c, v) => { await cargar(LB); await cargar('biblia/citas.js'); return biblia[l][c - 1][v - 1]; };
   function referencia(q) {
     const m = q.toLowerCase().replace(/[áéíóúüñ]/g, c => MAPA[c]).trim().match(/^((?:[123] ?)?[a-z][a-z ]*?)(?: +(\d+)(?: ?[:., ] ?(\d+))?)?$/); if (!m) return null;
     const n = m[1].replace(/^(san|santo) /, '').replace(/^([123]) ?/, '$1 ').trim(); if (n.length < 3) return null;
@@ -71,16 +71,16 @@ window.CONSULTAR = function (u) {
     sal.innerHTML = `${ref ? `<button class="bot" data-a="ir:${ref.c ? `cap/${ref.l}/${ref.c}${ref.v ? '/' + ref.v : ''}` : `cap/${ref.l}/1`}">${ICONO.biblia}Abrir ${ref.c ? cita(ref.l, ref.c, ref.v) : LIBROS[ref.l][0]}</button>` : ''}
       ${dic.length ? `<h2>En el diccionario</h2>${H.parecidas ? `<p class="suave">No está «${esc(q0.trim())}». Estas se parecen.</p>` : ''}<div id="ld">${n6.map(palabra).join('')}</div>${dic.length > 6 ? '<button class="enlace" data-a="masdic">Ver más palabras</button>' : ''}` : ''}<div id="tms">${TEMAS(q)}</div><div id="rb"></div>`;
     if (ref && ref.c) $('#tms').innerHTML = ''; masDic = () => { $('#ld').innerHTML = dic.slice(0, 60).map(palabra).join(''); };
-    if (ref && ref.c) return; const rb = $('#rb'); rb.innerHTML = '<h2>En la Biblia</h2><p class="suave" role="status">Buscando…</p>'; await new Promise(r => setTimeout(r, 350)); if (yo !== busca) return;
+    if (ref && ref.c) return; const rb = $('#rb'); rb.innerHTML = '<h2>En los versículos de las clases</h2><p class="suave" role="status">Buscando…</p>'; await new Promise(r => setTimeout(r, 350)); if (yo !== busca) return;
     const sec = q.split(' ').join(' +'), frase = new RegExp('(^| )(' + sec + ')(?= |$)'), todas = q.split(' ').map(w => new RegExp('(^| )(' + w + ')')), A = [], B = [];
     for (let l = 0; l < 66; l++) {
-      try { await cargar(`biblia/${l}.js`); } catch (e) { rb.innerHTML = '<p class="intro">No se pudo abrir la Biblia. Intente otra vez.</p>'; return; }
+      try { await cargar('biblia/citas.js'); } catch (e) { rb.innerHTML = '<p class="intro">No se pudo abrir la Biblia. Intente otra vez.</p>'; return; }
       if (l % 6 === 5) await new Promise(r => setTimeout(r)); if (yo !== busca) return;
       bNorm[l] = bNorm[l] || biblia[l].map(c => c.map(norm));
       bNorm[l].forEach((c, i) => c.forEach((t, j) => { let m = t.match(frase); if (m) A.push([l, i, j, m.index + m[1].length, m[2].length]); else if (todas.every(w => w.test(t))) { m = t.match(todas[0]); B.push([l, i, j, m.index + m[1].length, m[2].length]); } }));
     }
     if (!rb.isConnected) return; const R = A.concat(B); let n = 0;
-    rb.innerHTML = `<h2>En la Biblia</h2><p class="suave" role="status">${R.length ? `${R.length === 1 ? 'Un versículo' : R.length.toLocaleString('es-BO') + ' versículos'} con «${esc(q0.trim())}».` : `Ningún versículo tiene «${esc(q0.trim())}». Pruebe con menos palabras.`}</p><div id="lista"></div>`;
+    rb.innerHTML = `<h2>En los versículos de las clases</h2><a class="bot claro" target="_blank" rel="noopener" href="https://www.biblegateway.com/quicksearch/?quicksearch=${encodeURIComponent(q0.trim())}&amp;version=RVR1960">${ICONO.biblia}Buscar en toda la Biblia</a><p class="suave" role="status">${R.length ? `${R.length === 1 ? 'Un versículo' : R.length.toLocaleString('es-BO') + ' versículos'} con «${esc(q0.trim())}».` : `Ningún versículo tiene «${esc(q0.trim())}». Pruebe con menos palabras.`}</p><div id="lista"></div>`;
     masDe = () => { const v = $('#mas'); if (v) v.remove(); $('#lista').insertAdjacentHTML('beforeend', R.slice(n, n += 30).map(([l, c, v, a, k]) => `<button class="hallado" data-a="ir:cap/${l}/${c + 1}/${v + 1}"><b>${cita(l, c + 1, v + 1)}</b>${marca(biblia[l][c][v], a, a + k)}</button>`).join('') + (n < R.length ? '<button class="bot claro" id="mas" data-a="mas">Ver más versículos</button>' : '')); };
     if (R.length) { masDe(); while (n < verB && n < R.length) masDe(); }
   }
@@ -111,14 +111,14 @@ window.CONSULTAR = function (u) {
     consultar() {
       const g = guardados().length, p = NEST[hoyN() % NEST.length], [l, c, v] = DIAV[hoyN() % DIAV.length];
       return { t: 'Consultar', h: `${cubre('biblia', 'Consultar', 'Lea la Biblia, busque el significado de sus palabras y guarde lo que aprende.')}<button class="campo-b" data-a="ir:buscar">${ICONO.lupa}Busque una palabra o un versículo</button>
-        <div class="libros2"><button data-a="ir:leebib">${FOTO('biblia', '', 0)}<b>Biblia</b><span>Reina-Valera 1909</span></button><button data-a="ir:leedic">${FOTO('webster', '', 0)}<b>Diccionario</b><span>Noah Webster, 1828</span></button></div>
+        <div class="libros2"><button data-a="ir:leebib">${FOTO('biblia', '', 0)}<b>Biblia</b><span>Reina-Valera 1960</span></button><button data-a="ir:leedic">${FOTO('webster', '', 0)}<b>Diccionario</b><span>Noah Webster, 1828</span></button></div>
         <button class="vdia" data-a="ir:cap/${l}/${c}/${v}"><small>Versículo de hoy</small><span id="vd">…</span></button>
         <button class="pdia" data-a="ir:estudio/${p}"><small>Palabra de hoy</small><b>${p[0].toUpperCase() + p.slice(1)}</b><span id="pd">…</span></button>
         <div class="titulo"><h2>Estudie una palabra</h2></div><p class="suave">Defina, re-investigue, razone y anote. Es el método de la Sección del Maestro.</p><div class="chips">${NEST.map(x => `<button data-a="ir:estudio/${x}"${notas()[x] ? ' class="si"' : ''}>${x}</button>`).join('')}</div>
         ${g ? `<div class="grupo">${fila('ir:guardados', icono('marca'), 'Mis versículos', g === 1 ? 'Uno guardado' : g + ' guardados')}</div>` : ''}`,
         luego: async () => { const r = ruta(); try { const t = await traer(l, c, v); if (ruta() === r) $('#vd').innerHTML = `${esc(t)} <i>${cita(l, c, v)}</i>`; await cargar(LD); const d = corta(await deWeb(hallaDic(p).r[0]), SENT[p]); if (ruta() === r) $('#pd').textContent = d; } catch (e) { if (ruta() === r) for (const k of ['#vd', '#pd']) if ($(k).textContent === '…') $(k).textContent = 'Toque para leer.'; } } };
     },
-    leebib: () => { const b = E.bib || [42, 1]; return P.cap(b[0], b[1]); },
+    leebib: () => P.biblia(),
     leedic() { if (!window.DICL) return espera(TIT, 'dic', LD); return P.pal(E.pal === undefined ? hallaDic('educación').r[0] : E.pal); },
     biblia() {
       if (!window.LIBROS) return espera('Biblia', 'biblia', LB);
@@ -130,11 +130,11 @@ window.CONSULTAR = function (u) {
       return { t: n, m: 'biblia', h: `<p class="intro">Toque el capítulo.</p><div class="caps">${Array.from({ length: k }, (_, i) => `<button data-a="paso:cap/${l}/${i + 1}">${i + 1}</button>`).join('')}</div><button class="enlace" data-a="paso:biblia">Escoger otro libro</button>` };
     },
     cap(l, c, v) {
-      l = +l; c = +c; if (!window.LIBROS) return espera('Biblia', 'biblia', LB); if (!biblia[l]) return espera('Biblia', 'biblia', `biblia/${l}.js`);
+      l = +l; c = +c; if (!window.LIBROS) return espera('Biblia', 'biblia', LB); if (!biblia[l]) return espera('Biblia', 'biblia', 'biblia/citas.js');
       const t = biblia[l][c - 1], k = LIBROS[l][1], an = c > 1 ? [l, c - 1] : l ? [l - 1, LIBROS[l - 1][1]] : 0, si = c < k ? [l, c + 1] : l < 65 ? [l + 1, 1] : 0, g = new Set(guardados().map(x => x.k));
       E.bib = [l, c]; guardar();
-      return { t: 'Biblia Reina-Valera 1909', m: 'biblia', ve: v ? '#v' + v : '', h: `<div class="donde"><button data-a="ir:biblia">${libroN(l)}${ICONO.baja}</button><button data-a="ir:libro/${l}">${c}${ICONO.baja}</button>${an ? `<button class="fl" data-a="paso:cap/${an[0]}/${an[1]}" aria-label="Capítulo anterior">${ICONO.atras}</button>` : '<span></span>'}${si ? `<button class="fl" data-a="paso:cap/${si[0]}/${si[1]}" aria-label="Capítulo siguiente">${ICONO.sigue}</button>` : ''}</div><h1 class="ch">${cita(l, c)}</h1>
-        <div class="capitulo">${t.map((x, i) => `<p id="v${i + 1}" data-a="vers:${l}/${c}/${i + 1}" class="${+v === i + 1 ? 'este' : ''}${g.has(`${l}/${c}/${i + 1}`) ? ' gua' : ''}"><b>${i + 1}</b> ${esc(x)}</p>`).join('')}</div>${si ? `<div class="pie-lec"><button class="bot" data-a="paso:cap/${si[0]}/${si[1]}">${cita(si[0], si[1])}${ICONO.sigue}</button></div>` : ''}` };
+      return { t: 'Biblia Reina-Valera 1960', m: 'biblia', ve: v ? '#v' + v : '', h: `<div class="donde"><button data-a="ir:biblia">${libroN(l)}${ICONO.baja}</button><button data-a="ir:libro/${l}">${c}${ICONO.baja}</button>${an ? `<button class="fl" data-a="paso:cap/${an[0]}/${an[1]}" aria-label="Capítulo anterior">${ICONO.atras}</button>` : '<span></span>'}${si ? `<button class="fl" data-a="paso:cap/${si[0]}/${si[1]}" aria-label="Capítulo siguiente">${ICONO.sigue}</button>` : ''}</div><h1 class="ch">${cita(l, c)}</h1>
+        ${t.some(x => x) ? '<p class="suave">Versículos de este capítulo que usamos en las clases. Toque uno para estudiarlo.</p>' : '<p class="intro">Lea este capítulo completo con el botón de abajo.</p>'}<div class="capitulo">${t.map((x, i) => !x ? '' : `<p id="v${i + 1}" data-a="vers:${l}/${c}/${i + 1}" class="${+v === i + 1 ? 'este' : ''}${g.has(`${l}/${c}/${i + 1}`) ? ' gua' : ''}"><b>${i + 1}</b> ${esc(x)}</p>`).join('')}</div><a class="bot lee" target="_blank" rel="noopener" href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(cita(l, c))}&amp;version=RVR1960">${ICONO.biblia}Leer ${cita(l, c)} completo</a>${si ? `<div class="pie-lec"><button class="bot" data-a="paso:cap/${si[0]}/${si[1]}">${cita(si[0], si[1])}${ICONO.sigue}</button></div>` : ''}` };
     },
     buscar: () => ({ t: 'Buscar', h: `<form data-f="b" role="search"><label class="busca">${ICONO.lupa}<input id="qb" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" aria-label="Palabra o versículo" placeholder="ley, familia, Juan 3:16" value="${esc(q0)}"></label></form><div id="res"></div>`, luego: () => { if (!q0) $('#qb').focus(); return buscar(); } }),
     pal(i) {
