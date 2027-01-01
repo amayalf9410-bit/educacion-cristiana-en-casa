@@ -76,7 +76,7 @@
         const { s, l } = lecDe(d), fam = kFam(d) in E.hecho, b = d - d % 5, todo = fam && E.hijos.every(h => kH(h, 'lec') in E.hecho && kH(h, 'num') in E.hecho);
         arriba = `<button class="heroe" data-a="ir:lec/${d}/0">${FOTO(fLec(d), '', 0)}<span class="capa"><small>Semana ${s.n}, ${MAT[l.materia]}</small><strong>${sinPunto(l.titulo)}</strong><em>${fam ? ICONO.hecho + 'Lección terminada' : 'Comenzar la lección'}</em></span></button>
         ${todo ? `<button class="bot" data-a="sigue">${ICONO.hecho}Pasar a la lección siguiente</button>` : ''}
-        <div class="titulo"><h2>Lectura y números, por edad</h2></div>${`<div class="grupo poredad">${[1, 2, 3, 4].map(n => `<div class="hijo"><h3>${NIV[n]}</h3><div class="par">${[['lec', 'leeru', 'lectura', tituloLec(n, d)], ['num', 'numu', 'numeros', sinPunto(NUMEROS.dia(n, d).t)]].map(([m, r, ic, t]) => { return `<button data-a="ir:${r}/${n}/${d}">${ICONO[ic]}<span><b>${m === 'lec' ? 'Lectura' : 'Números'}</b>${t}</span></button>`; }).join('')}</div></div>`).join('')}</div>`}
+        <div class="titulo"><h2>Lectura y números, por edad</h2></div>${`<div class="grupo poredad">${[1, 2, 3, 4].map(n => `<div class="hijo">${W.cara(n)}<div class="par">${[['lec', 'leeru', 'lectura', tituloLec(n, d)], ['num', 'numu', 'numeros', sinPunto(NUMEROS.dia(n, d).t)]].map(([m, r, ic, t]) => { return `<button class="t-${m}" data-a="ir:${r}/${n}/${d}">${W.ficha(m, n, d, t, fLeer(n, d))}</button>`; }).join('')}</div></div>`).join('')}</div>`}
         <div class="titulo"><h2>${sinPunto(s.titulo)}</h2><button data-a="ir:sem/0/${s.n}">Ver semana</button></div><div class="tira">${s.lecciones.map((x, i) => `<button data-a="ir:lec/${b + i}/0" class="${b + i === d ? 'hoy' : ''}${kFam(b + i) in E.hecho ? ' si' : ''}">${MINI(fLec(b + i))}<b>${MAT[x.materia]}</b><span>${sinPunto(x.titulo)}</span></button>`).join('')}</div>`;
       }
       return { t: 'Clase de hoy', h: `${arriba}<div class="titulo"><h2>Currículo por edades</h2></div><div class="cuatro">${[1, 2, 3, 4].map(n => `<button data-a="ir:edad/${n}">${MINI('edad' + n)}<b>${NIV[n]}</b></button>`).join('')}</div>
@@ -153,10 +153,10 @@
   };
 
   // ---- Moverse por la página ----
-  const INI = 'portada', valida = h => { try { h = decodeURIComponent(h.replace(/^#/, '')); } catch (e) { return INI; } const [r, ...x] = h.split('/'); return Object.hasOwn(P, r) && x.length < 5 && x.every(y => /^[\wáéíóúüñ-]{1,40}$/i.test(y)) ? h : INI; };
+  let W; const INI = 'portada', valida = h => { try { h = decodeURIComponent(h.replace(/^#/, '')); } catch (e) { return INI; } const [r, ...x] = h.split('/'); return Object.hasOwn(P, r) && x.length < 5 && x.every(y => /^[\wáéíóúüñ-]{1,40}$/i.test(y)) ? h : INI; };
   let pila = [], ahora = INI, donde = 0, cambio = 'replaceState', pasos = 0; const sitio = {};
   const C = CONSULTAR({ esc, fila, icono, cubre, revela, E, guardar, repinta: () => pinta(), ruta: () => ahora, ir: r => ir(r) }); Object.assign(P, C.P);
-  const W = SITIO({ P, E, esc, fila, icono, cubre, plegable, partes, NIV, MAT, LET, fLec, lecDe, sinPunto, kFam, TOTAL, guardar, revela, ruta: () => ahora }); Object.assign(P, W.P); for (const q of "hijo hijos quitar leer num saltar".split(" ")) delete P[q];
+  W = SITIO({ P, E, esc, fila, icono, cubre, plegable, partes, NIV, MAT, LET, fLec, lecDe, sinPunto, kFam, TOTAL, guardar, revela, ruta: () => ahora }); Object.assign(P, W.P); for (const q of "hijo hijos quitar leer num saltar".split(" ")) delete P[q];
   ahora = valida(location.hash);
   const DERECHOS = '<p class="derechos">Texto bíblico: Reina-Valera 1960® © Sociedades Bíblicas en América Latina, 1960. Renovado © Sociedades Bíblicas Unidas, 1988. Reina-Valera 1960® es una marca registrada de las Sociedades Bíblicas Unidas. Todos los derechos reservados a sus titulares. Más información: <a href="https://www.unitedbiblesocieties.org/" target="_blank" rel="noopener">Sociedades Bíblicas Unidas</a> · <a href="https://www.biblegateway.com/versions/Reina-Valera-1960-RVR1960-Biblia/" target="_blank" rel="noopener">Derechos y permisos</a> · <button data-a="ir:tema/sobre">Sobre este proyecto</button></p>';
   function pinta() {

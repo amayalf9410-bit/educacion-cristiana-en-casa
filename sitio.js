@@ -49,6 +49,12 @@ window.SITIO = function (u) {
   }
   const blog = () => !entradas.length ? '' : `<section class="sec" id="articulos"><h2>Del blog</h2><div class="arts">${entradas.map(x => `<a href="${esc(x.u)}" target="_top">${x.i ? `<img src="${esc(x.i)}" alt="" loading="lazy">` : ''}<b>${esc(x.t)}</b><span>${esc(x.r)}</span></a>`).join('')}</div></section>`;
 
+  // Lectura y números, por edad: una tarjeta de color para cada edad, con una pregunta que invita a entrar
+  const INVITA = { 1: ['Su primer libro empieza aquí', '¿Qué palabra empieza así?'], 2: ['Ya lee. Ahora descubre', '¿Qué cuenta esta lectura?'], 3: ['Piensa por sí mismo', '¿Cuál es la idea más importante?'], 4: ['Da razones y convence', '¿Está usted de acuerdo con el autor?'] };
+  const cara = n => `<div class="eda">${ima('edad' + n)}<div><h3>${NIV[n]}</h3><p>${INVITA[n][0]}</p></div></div>`;
+  const ficha = (m, n, d, t, k) => { if (m === 'lec') return `${IMG[k] ? ima(k) : ima('m-4r')}<span><small>Lectura</small><b>${t}</b><em>${INVITA[n][1]}</em><i>Abrir ${ICONO.sigue}</i></span>`;
+    const e = NUMEROS.dia(n, d).ej, q = e.map(x => String(x.q)).find(x => x.length < 46 && !/[<{]/.test(x)); return `<u aria-hidden="true">${['1 2 3', '345', '( + )', '− 5 +'][n - 1]}</u><span><small>Números</small><b>${t}</b><em>${q ? 'Reto de hoy: ' + q : '¿Lo resuelven juntos?'}</em><i>Abrir ${ICONO.sigue}</i></span>`; };
+
   const PAG = {
     portada() {
       const d = E.dia, va = d > 0 && d < TOTAL || Object.keys(E.hecho).length, x = d < TOTAL ? lecDe(d) : null, h = new Date().getHours(), v = lecDe(Math.floor(Date.now() / 864e5) % TOTAL).l.verso;
@@ -97,7 +103,7 @@ window.SITIO = function (u) {
     const b = $('#blog'); if (b) b.innerHTML = blog();
   });
   let listo = 0;
-  return { P: Object.assign(PAG, X.P), nav, paso(r, t) { document.title = (r === 'portada' ? '' : t + ' | ') + 'Educación Cristiana En Casa'; avisa({ ruta: r === 'portada' ? '' : r, listo: !listo }); listo = 1; },
+  return { cara, ficha, P: Object.assign(PAG, X.P), nav, paso(r, t) { document.title = (r === 'portada' ? '' : t + ' | ') + 'Educación Cristiana En Casa'; avisa({ ruta: r === 'portada' ? '' : r, listo: !listo }); listo = 1; },
     A: { ...X.A, dep(n) { if (!DEP[n]) return; dep = n; document.querySelectorAll('.mdep path').forEach(p => p.setAttribute('aria-pressed', p.getAttribute('aria-label') === n)); $('#fdep').innerHTML = fichaDep(); }, demo(k) { demo = +k; document.querySelectorAll('.dp button').forEach((b, i) => b.setAttribute('aria-selected', i === demo)); const v = $('#dv'); v.setAttribute('aria-labelledby', 'dt' + demo); v.innerHTML = muestra(); $('#dq').textContent = QUE[demo]; },
       edia(n) { eDia = +n; document.querySelectorAll('.caras button').forEach((b, i) => b.setAttribute('aria-pressed', i + 1 === eDia)); $('#plan').innerHTML = manana(); },
       via(n) { const v = $('.via'); v.scrollBy({ left: n * v.clientWidth * .8, behavior: 'smooth' }); }, baja(i) { $('#' + i).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, imprimir() { print(); } } };
