@@ -1,0 +1,61 @@
+/* Web «Educación Cristiana En Casa»: se suma al estilo de la app. Primero teléfono; después, tableta y computadora. */
+#tope nav, #tope .marca { display: none }
+body { display: flex; flex-direction: column } main { width: 100%; flex: 1 0 auto }
+button:hover .mini, .libros2 button:hover img { filter: brightness(1.06) }
+.fila:hover, .par button:hover { background: #E9EEF4 } .bot:hover { filter: brightness(1.12) } .bot.claro:hover { filter: none; background: #E9EEF4 }
+
+/* Portada */
+.ini { padding: 22px 0 6px; display: grid; gap: 22px } .ini h1 { font-size: clamp(1.8rem, 1.25rem + 2.6vw, 3.1rem); line-height: 1.14 } .ini p { margin-top: 12px; font-size: 1.1rem; line-height: 1.6; max-width: 34em }
+.ini .acc { display: grid; gap: 10px; margin-top: 20px } .ini .bot:not(.claro) { background: var(--terra) } .ini .nota { font-size: .92rem; color: var(--suave) }
+.ini figure img { width: 100%; height: 300px; object-fit: cover; object-position: 50% 42%; border-radius: 12px } .ini figcaption { margin-top: 6px; font-size: .84rem; color: var(--suave) }
+.sec { margin-top: 44px } .sec > h2, .mae h2 { font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; margin-bottom: 14px; text-wrap: balance } .baja { margin: -6px 0 14px; color: var(--suave) }
+.edades4 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px } .edades4 button { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; border-radius: 10px } .edades4 .mini { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px } .edades4 b { display: block; margin-top: 8px; font-size: 1.08rem } .edades4 span { display: block; font-size: .92rem; line-height: 1.35; color: var(--suave) }
+
+/* Ejemplo de clase */
+.dm { border: 1px solid var(--linea); border-radius: 14px; background: var(--hoja); overflow: hidden }
+.dp { display: grid; grid-template-columns: repeat(4, 1fr); background: #E6ECF3 } .dp button { padding: 10px 4px 9px; text-align: center; border-bottom: 4px solid transparent; min-height: 64px } .dp i { display: none } .dp span { font-size: 0 } .dp b { font-size: .95rem; color: var(--azul) } .dp [aria-selected=true] { background: var(--hoja); border-color: var(--terra) }
+.dv { padding: 16px } .dv > .mini { width: 100%; height: 170px; margin-bottom: 14px } #dv { min-height: 15em } #dv dt { font-weight: 700; color: var(--terra); margin-top: 8px } #dv .verso { margin-top: 0 }
+.mae { margin-left: -16px; margin-right: -16px; padding: 30px 16px 32px; background: var(--azul); color: #fff; display: grid; gap: 24px } .mae p { line-height: 1.6; margin-bottom: 18px } .mae .bot { background: #fff; color: var(--azul) }
+.mae ol { list-style: none; counter-reset: r; display: grid; gap: 14px } .mae li { counter-increment: r; position: relative; padding-left: 46px; line-height: 1.45; color: #DCE4ED } .mae li::before { content: counter(r); position: absolute; left: 0; top: 2px; width: 32px; height: 32px; line-height: 32px; text-align: center; border-radius: 50%; background: var(--oro); color: #1B2430; font-weight: 700 } .mae li b { display: block; color: #fff; font-size: 1.08rem }
+.arts { display: grid; gap: 14px } .arts a { display: block; color: inherit; text-decoration: none; background: var(--hoja); border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; padding-bottom: 13px } .arts img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover } .arts b, .arts span { display: block; padding: 11px 14px 0 } .arts b { font-family: var(--serif); font-size: 1.12rem; line-height: 1.3 } .arts span { padding-top: 5px; color: var(--suave); font-size: .93rem } .arts a:hover b { text-decoration: underline }
+.semanas { display: grid; gap: 8px } .semanas button { display: flex; align-items: center; gap: 12px; padding: 8px; background: var(--hoja); border: 1px solid var(--linea); border-radius: 11px; line-height: 1.3 } .semanas button:hover { border-color: var(--azul) } .semanas small { display: block; color: var(--terra) }
+.sem-pie { margin-top: 10px }
+
+/* Pie */
+#pie { background: #14283F; color: #D5DEE8; margin-top: 30px } #pie > div { max-width: 1120px; margin: 0 auto; padding: 24px 16px 30px } #pie .pm { display: flex; align-items: center; gap: 12px; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; color: #fff } #pie .pm img { width: 40px; border-radius: 10px } .pl { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 10px 0 } .pl button { min-height: 44px; text-decoration: underline; text-underline-offset: 3px } #pie p { line-height: 1.5; font-size: .94rem }
+
+/* Hoja para imprimir */
+.papel { background: #fff; border: 1px solid var(--linea); border-radius: 6px; padding: 20px 18px; margin-top: 16px; line-height: 1.55 } .papel .cab { color: var(--suave); font-size: .9rem } .papel h1 { margin: 4px 0 12px } .papel h2 { margin: 18px 0 6px; color: var(--azul) } .papel p + p { margin-top: 8px } .papel ol { padding-left: 1.3em } .papel li + li { margin-top: 8px } .papel .cab:last-child { margin-top: 20px } .noimp { margin-top: 16px }
+
+@media (min-width: 600px) {
+  main { max-width: 760px; padding-left: 24px; padding-right: 24px } .heroe, .cubre { width: auto; margin-left: -24px; margin-right: -24px } .heroe { width: calc(100% + 48px) } .heroe .capa, .cubre > div { padding-left: 24px; padding-right: 24px } .tira, .donde { margin-left: -24px; margin-right: -24px; padding-left: 24px; padding-right: 24px } .mae { margin-left: 0; margin-right: 0; padding: 30px 26px; border-radius: 16px }
+  .ini .acc { display: flex } .ini .bot { width: auto; padding: 9px 24px } .edades4 { grid-template-columns: repeat(4, 1fr) } .semanas, .arts { grid-template-columns: 1fr 1fr } .ini figure img { height: 380px } .mae .bot { width: auto; display: inline-flex } .papel { padding: 34px 38px } #pie > div { max-width: 760px; padding-left: 24px; padding-right: 24px } #dv { min-height: 10em }
+}
+@media (min-width: 980px) {
+  html { font-size: 16.5px } html.grande { font-size: 20px }
+  #tope { height: 68px; padding: 0 max(20px, calc((100vw - 1120px) / 2)); gap: 4px } #tope .rayas, #tope > p, #tope .volver { display: none }
+  #tope .marca { display: flex; align-items: center; gap: 12px; width: auto; height: auto; padding: 6px 0; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; line-height: 1.15; white-space: nowrap } .marca img { width: 44px; border-radius: 10px } .marca i { font-style: normal; display: block }
+  #tope nav { display: flex; flex: 1; justify-content: flex-end; gap: 2px } #tope nav button { width: auto; height: 68px; padding: 4px 13px 0; border-bottom: 4px solid transparent; font-weight: 500; white-space: nowrap } #tope nav button:hover { background: #ffffff14 } #tope nav [aria-current] { border-color: var(--oro); font-weight: 700 }
+  #tope .lupa { margin-right: -10px }
+  main { max-width: 1120px; padding: 0 24px 64px } .donde { top: 68px }
+  /* Portada */
+  .ini { grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; padding: 52px 0 12px } .ini figure img { height: 460px } .ini p { font-size: 1.16rem }
+  .sec { margin-top: 68px } .sec > h2, .mae h2 { font-size: 1.9rem; margin-bottom: 18px } .edades4 { gap: 20px } .mae { grid-template-columns: 1fr 1fr; gap: 56px; padding: 44px 48px; align-items: center } .arts { grid-template-columns: repeat(3, 1fr); gap: 20px } #pie > div { max-width: 1120px } #dv { min-height: 15em }
+  .dm { display: grid; grid-template-columns: 5fr 7fr } .dp { grid-template-columns: 1fr; grid-auto-rows: 1fr } .dp button { display: flex; gap: 14px; align-items: center; text-align: left; padding: 14px 20px; border: 0; border-left: 5px solid transparent } .dp [aria-selected=true] { border-color: var(--terra) } .dp i { display: block; flex: none; width: 34px; height: 34px; line-height: 34px; border-radius: 50%; text-align: center; font-style: normal; font-weight: 700; background: var(--azul); color: #fff } .dp [aria-selected=true] i { background: var(--terra) } .dp span { font-size: .95rem; line-height: 1.4 } .dp b { display: block; font-size: 1.1rem } .dv { padding: 24px 28px } .dv > .mini { height: 200px }
+  .libros2 { gap: 20px } .libros2 button { height: 300px } .r-portada .campo-b { max-width: 620px; margin-left: auto; margin-right: auto }
+  .preg4 { max-width: 760px; margin-left: auto; margin-right: auto }
+  /* Listas en dos o tres columnas */
+  .heroe, .cubre { width: 100%; margin: 24px 0 0; border-radius: 16px; min-height: 320px } .heroe .foto img, .cubre .foto img { object-position: 50% 35% } .heroe .capa, .cubre > div { padding-left: 32px; padding-right: 32px; padding-bottom: 24px } .heroe strong, .cubre h1 { font-size: 2.1rem } .cubre p { max-width: 40em }
+  .semanas { grid-template-columns: repeat(3, 1fr); gap: 12px } .titulo { margin: 34px 0 12px } .titulo h2 { font-size: 1.35rem }
+  .r-edad .grupo, .r-maestro .grupo, .r-sem .grupo, .r-guia .grupo { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--linea) } .r-edad .fila, .r-maestro .fila, .r-sem .fila, .r-guia .fila { border: 0; background: var(--hoja); height: 100% } .r-sem .grupo .chips { background: var(--hoja); align-content: center } .r-edad .fila:hover, .r-maestro .fila:hover, .r-sem .fila:hover, .r-guia .fila:hover { background: #E9EEF4 } .grupo > :last-child:nth-child(odd) { grid-column: 1 / -1 }
+  .r-hoy .tira { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 0; padding: 0; overflow: visible } .r-hoy .tira button, .r-hoy .tira .mini { width: 100% } .r-hoy .tira .mini { height: auto; aspect-ratio: 4 / 3 } .cuatro button { height: 150px } .r-hoy .cuatro { gap: 16px } .cuatroR { grid-template-columns: repeat(4, 1fr) }
+  /* Para leer: renglones cortos */
+  .lec, .r-cap .ch, .r-cap .capitulo, .r-cap .pie-lec, .r-pal > *, .r-buscar > *, .r-hijos > *, .r-hijo > *, .r-planes > *, .r-saltar > *, .r-quitar > *, .r-quitaplan > *, .r-letra > *, .r-guardados > *, .r-imprime > *, .r-leebib .ch, .r-leebib .capitulo, .r-leebib .pie-lec, .r-leedic > * { max-width: 760px; margin-left: auto; margin-right: auto } .lec, .r-pal, .r-leedic { padding-top: 24px }
+  .r-cap .donde, .r-leebib .donde { margin: 0; padding: 10px max(0px, calc((100% - 760px) / 2)) } .r-letra, .r-planes, .r-hijos, .r-hijo, .r-buscar, .r-guardados { padding-top: 16px }
+  .r-creditos { columns: 2; column-gap: 40px } .r-creditos > .intro { column-span: all } .r-creditos .cred { break-inside: avoid }
+  .r-lec .lec { max-width: 1072px } .r-lec .lec > :not(.doble) { max-width: 760px; margin-left: auto; margin-right: auto } .r-lec .pasos { width: 100% } .r-lec .lec:has(.doble) > :not(.doble) { max-width: none } .r-lec .lec:has(.doble) > h1 { font-size: 2.1rem; margin: 20px 0 } .doble { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: start } .doble > div:first-child { position: sticky; top: 90px } .doble .foto { margin-top: 0 } .doble .foto img { max-height: 420px } .doble > div:last-child > h2:first-child { margin-top: 0 } .pie-lec { grid-auto-flow: column; grid-auto-columns: 1fr } .preg, .tarea { padding: 16px 20px }
+  .letra .foto img { height: 240px } .letra b { font-size: 6rem }
+}
+@media print {
+  @page { margin: 15mm } html, html.grande { font-size: 10.5pt } body { background: #fff; display: block } #tope, #pie, .noimp, .pie-lec, .pasos, #cajon, #velo, .foto > button i { display: none !important } main { max-width: none; padding: 0 } .papel { border: 0; padding: 0; margin: 0 } .papel h2 { break-after: avoid } .papel p, .papel li, .fig { break-inside: avoid } .pf { display: grid; grid-template-columns: 6cm 1fr; gap: 16px; align-items: center } .pf .foto { margin: 0 } .pf img { max-height: 4cm } .papel .fig svg { display: block; max-height: 7cm; width: auto; max-width: 100%; margin: 0 auto } .r-curriculo .bot, .r-curriculo .suave { display: none }
+}
